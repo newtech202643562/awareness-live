@@ -6,7 +6,7 @@
 window.AW_CONFIG = {
   /* رابط تطبيق Apps Script المنشور (ينتهي بـ /exec).
      اتركه فارغًا لتشغيل الصفحة محليًا بدون لوحة مدرب. */
-  BACKEND_URL: "",
+  BACKEND_URL: "https://script.google.com/macros/s/AKfycbxu_1EHycqWuYrgDxcHzQnFYK442pyvBEIt9qZ9SSdH1jRnLvitpCWpHyhO30HhHzw/exec",
 
   SESSION_NAME: "جلسة تدريب الوعي الأمني",
 
