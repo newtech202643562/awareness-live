@@ -47,24 +47,22 @@
   }
 
   function askCreate() {
-    gate('<h2>أول مرة: ضع كلمة سر المدرب</h2>' +
-      '<p class="muted">تُخزَّن كلمة السر كبصمة SHA-256 مع ملح داخل Apps Script فقط. لا تُكتب في الصفحة ولا في المستودع. من يملك الرابط بدون الكلمة لا يرى شيئًا.</p>' +
-      '<div style="max-width:420px"><input id="p1" type="password" placeholder="كلمة سر قوية (٨ أحرف على الأقل)"><div style="height:8px"></div>' +
-      '<input id="p2" type="password" placeholder="أعد كتابتها"></div>' +
-      '<div class="row" style="margin-top:10px"><button class="primary" id="btnSet">حفظ وتعيين</button></div>' +
-      '<p class="muted" style="margin-top:8px">بعد التعيين لا يمكن تغييرها إلا من داخل Apps Script (Script Properties).</p>');
-    $("#btnSet").onclick = async () => {
-      const a = $("#p1").value, b = $("#p2").value;
-      if (a.length < 8) return AW.toast("٨ أحرف على الأقل.");
-      if (a !== b) return AW.toast("الكلمتان غير متطابقتين.");
-      try {
-        const r = await AW.backend({ action: "setPass", pass: a });
-        if (!r.ok) throw new Error(r.msg || "تعذّر التعيين");
-        SS.set("pass", a); pass = a;
-        AW.toast("تم تعيين كلمة السر.");
-        login(a, true);
-      } catch (e) { AW.toast(e.message); }
-    };
+    // لا يوجد تعيين لكلمة السر من هذه الصفحة: الإعداد يتم من محرر Apps Script فقط،
+    // حتى لا يستحوذ أول من يفتح الرابط على اللوحة.
+    gate('<h2>اللوحة لم تُفعَّل بعد</h2>' +
+      '<p class="note danger">كلمة سر المدرب لم تُعيَّن بعد. تعيينها لا يتم من هذه الصفحة، بل من محرر Apps Script على حساب صاحب الجلسة فقط — بهذا لا يستطيع أي شخص يملك الرابط أن يستحوذ على اللوحة.</p>' +
+      '<h3 style="margin-top:12px">خطوات التفعيل (مرة واحدة)</h3>' +
+      '<ol class="muted" style="line-height:2">' +
+      '<li>افتح <span class="mono">script.google.com</span> بحساب صاحب الجلسة، وافتح مشروع <strong>awareness-live backend</strong>.</li>' +
+      '<li>في أعلى الملف سطر اسمه <span class="mono">NEW_TRAINER_PASSWORD</span> — اكتب كلمة السر بين علامتي التنصيص (٨ أحرف على الأقل).</li>' +
+      '<li>احفظ بـ Ctrl+S (أو ⌘+S).</li>' +
+      '<li>من قائمة الدوال أعلى المحرر اختر <span class="mono">setTrainerPassword</span> ثم اضغط <strong>Run</strong>.</li>' +
+      '<li>ارجع إلى هذه الصفحة واكتب كلمة السر.</li>' +
+      '</ol>' +
+      '<p class="muted">نسيت الكلمة لاحقًا؟ شغّل <span class="mono">resetTrainerPassword</span> من المحرر ثم أعد الخطوات.</p>' +
+      '<div class="row" style="margin-top:10px"><button class="primary" id="btnRecheck">تحقّقت من المحرر — أعد المحاولة</button></div>');
+    const btn = $("#btnRecheck");
+    if (btn) btn.onclick = () => boot();
   }
 
   function askLogin() {

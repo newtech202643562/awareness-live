@@ -87,14 +87,12 @@ function doPost(e) {
       return json({ ok: true, configured: !!p.getProperty("PASS_HASH"), sessionHours: SESSION_HOURS });
     }
 
-    if (action === "setPass") {
-      if (p.getProperty("PASS_HASH")) return json({ ok: false, msg: "كلمة السر معيّنة بالفعل." });
-      var pw = String(body.pass || "");
-      if (pw.length < 8) return json({ ok: false, msg: "كلمة السر قصيرة." });
-      var salt = Utilities.getUuid();
-      p.setProperty("PASS_SALT", salt);
-      p.setProperty("PASS_HASH", sha(salt + "|" + pw));
-      return json({ ok: true });
+    // تعيين كلمة السر ممنوع من الويب نهائيًا: يتم من محرر Apps Script فقط
+    // عبر الدالة setTrainerPassword. أي محاولة من هنا تُرفض صراحةً.
+    if (action === "setPass" || action === "setPassword" || action === "setTrainerPassword") {
+      return json({
+        error: "غير مسموح: تعيين كلمة سر المدرب يتم من محرر Apps Script فقط (الدالة setTrainerPassword). لا يمكن تعيينها من الصفحة."
+      });
     }
 
     if (action === "auth") {
@@ -236,6 +234,26 @@ function wipeAll() {
   P().deleteProperty("ANON_JOIN");
   P().deleteProperty("ANON_PHISH");
   return count;
+}
+
+/**
+ * تعيين كلمة سر المدرب (من محرر Apps Script فقط).
+ * الخطوات: اكتب كلمة السر بين علامتي التنصيص في NEW_TRAINER_PASSWORD
+ * ثم احفظ (Ctrl+S) ثم اختر setTrainerPassword من قائمة الدوال واضغط Run.
+ */
+var NEW_TRAINER_PASSWORD = ""; // <-- اكتب كلمة السر هنا (٨ أحرف على الأقل)
+
+function setTrainerPassword(pw) {
+  var pass = String(pw || NEW_TRAINER_PASSWORD || "");
+  if (pass.length < 8) {
+    throw new Error("كلمة السر قصيرة: ٨ أحرف على الأقل. اكتبها في NEW_TRAINER_PASSWORD أعلى الملف ثم Run.");
+  }
+  var p = PropertiesService.getScriptProperties();
+  var salt = Utilities.getUuid();
+  p.setProperty("PASS_SALT", salt);
+  p.setProperty("PASS_HASH", sha(salt + "|" + pass));
+  Logger.log("Trainer password set. You can now sign in on trainer.html.");
+  return "ok";
 }
 
 /**
