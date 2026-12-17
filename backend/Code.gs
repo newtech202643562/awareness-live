@@ -238,6 +238,20 @@ function wipeAll() {
   return count;
 }
 
+/**
+ * للاستخدام الطارئ فقط: يمسح كلمة سر المدرب من Script Properties
+ * حتى تُعاد من صفحة المدرب من جديد.
+ * طريقة التشغيل: افتح المحرِّر → اختر resetTrainerPassword من قائمة الدوال
+ * أعلى الملف → اضغط تشغيل (Run) → امنح الأذونات إن طُلبت.
+ */
+function resetTrainerPassword() {
+  var p = PropertiesService.getScriptProperties();
+  p.deleteProperty("PASS_HASH");
+  p.deleteProperty("PASS_SALT");
+  Logger.log("Trainer password cleared. Set a new one from trainer.html.");
+  return "cleared";
+}
+
 function autoWipe() {
   try {
     var sh = sheet();
