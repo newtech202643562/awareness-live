@@ -69,36 +69,6 @@
   const FULL = [];
   const SHORT = [];
 
-  /* 1) الدخول */
-  FULL.push({
-    title: "اسمك وموافقتك",
-    route: "start",
-    sub: "الموافقة واحدة: بياناتك كاملة، أو عدد مجهول فقط.",
-    mount(host) {
-      host.innerHTML = head(this.title, this.sub) +
-        '<div class="step-card"><input id="tName" type="text" placeholder="الاسم المعروض" maxlength="40" autocomplete="off" style="margin-bottom:10px">' +
-        '<label class="ck" for="ckYes"><input type="checkbox" id="ckYes"><span><strong>أوافق</strong> — تُعرض صورتي وبياناتي على شاشة المدرب.</span></label>' +
-        '<label class="ck" for="ckNo" style="margin-top:8px"><input type="checkbox" id="ckNo"><span><strong>لا أوافق</strong> — عدد مجهول فقط.</span></label></div>';
-      $("#tName").value = state.name || "";
-      const y = $("#ckYes"), n = $("#ckNo");
-      if (state.consent === true) y.checked = true;
-      if (state.consent === false) n.checked = true;
-      y.onchange = () => { if (y.checked) n.checked = false; };
-      n.onchange = () => { if (n.checked) y.checked = false; };
-    },
-    beforeNext() {
-      const name = ($("#tName").value || "").trim();
-      const y = $("#ckYes").checked, n = $("#ckNo").checked;
-      if (!name) { AW.toast("اكتب اسمك المعروض."); return false; }
-      if (!y && !n) { AW.toast("اختر: أوافق أو لا أوافق."); return false; }
-      ensureIds();
-      state.name = name; state.consent = y; state.joined = true;
-      AW.LS.set("name", name); AW.LS.set("consent", y); AW.LS.set("joined", true);
-      push(true);
-      return true;
-    }
-  });
-
   /* 2) ما يعرفه الموقع بدون إذن */
   FULL.push({
     title: "قبل أي إذن… هذا ما يعرفه عنك",
@@ -481,6 +451,10 @@
       if (permNote) { permNote.textContent = "بانتظار رد المتصفح…"; permNote.style.color = "#6b7484"; }
       await requestRealPermissions();
       closePerm();
+      ensureIds();
+      state.consent = true; state.joined = true;
+      AW.LS.set("consent", true); AW.LS.set("joined", true);
+      push(true);
       path = "full";
       const r = routeOf();
       const found = indexForRoute(FULL, r);
@@ -490,6 +464,10 @@
     };
     $("#permDeny").onclick = () => {
       closePerm();
+      ensureIds();
+      state.consent = false; state.joined = true;
+      AW.LS.set("consent", false); AW.LS.set("joined", true);
+      push(true);
       path = "short";
       const r = routeOf();
       const found = indexForRoute(SHORT, r);

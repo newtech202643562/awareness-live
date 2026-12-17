@@ -11,6 +11,7 @@
     del(k) { try { sessionStorage.removeItem("awt_" + k); } catch (e) {} }
   };
   let pass = SS.get("pass");
+  let token = "";
   let timer = null, records = [];
   const photoCache = {}; // sid -> dataUrl (تُقرأ مرة واحدة فقط)
 
@@ -20,7 +21,7 @@
       if (photoCache[r.sid]) { r.photo = photoCache[r.sid]; continue; }
       if (!r.hasPhoto) continue;
       try {
-        var p = await AW.backend({ action: "photo", sid: r.sid, pass: pass });
+        var p = await AW.backend({ action: "photo", sid: r.sid, token: token });
         if (p && p.dataUrl) { photoCache[r.sid] = p.dataUrl; r.photo = p.dataUrl; }
       } catch (e) {}
     }
@@ -77,7 +78,14 @@
   async function login(p, silent) {
     try {
       const r = await AW.backend({ action: "auth", pass: p });
-      if (!r.ok) { SS.del("pass"); pass = ""; askLogin(); if (!silent) AW.toast("كلمة السر غير صحيحة."); return; }
+      if (!r.ok) {
+        SS.del("pass"); pass = ""; token = "";
+        if (r.locked) { gate('<h2>اللوحة مقفولة مؤقتًا</h2><p class="note danger">' + AW.esc(r.error) + "</p>"); return; }
+        askLogin();
+        if (!silent) AW.toast(r.error || "كلمة السر غير صحيحة.");
+        return;
+      }
+      token = r.token || "";
       pass = p; SS.set("pass", p);
       $("#gate").classList.add("hidden");
       $("#wall").classList.remove("hidden");
@@ -90,16 +98,22 @@
   /* ---------- التحديث ---------- */
   async function refresh() {
     try {
-      const r = await AW.backend({ action: "list", pass: pass });
+      const r = await AW.backend({ action: "list", token: token });
       records = (r.records || []);
       await ensurePhotos();
       render(r.counts || {});
       $("#livePill").className = "pill ok";
       $("#livePill").textContent = "مباشر · " + new Date().toLocaleTimeString("ar-EG");
     } catch (e) {
+      if (/انتهت الجلسة|expired/.test(e.message) && pass) {
+        try {
+          const a = await AW.backend({ action: "auth", pass: pass });
+          if (a.ok) { token = a.token; return refresh(); }
+        } catch (e2) {}
+      }
       $("#livePill").className = "pill no";
       $("#livePill").textContent = "انقطع الاتصال";
-      if (/pass|كلمة/.test(e.message)) { SS.del("pass"); pass = ""; askLogin(); }
+      if (/كلمة|مقفول|locked/.test(e.message)) { SS.del("pass"); pass = ""; token = ""; askLogin(); }
     }
   }
 
@@ -113,7 +127,7 @@
     $("#cards").innerHTML = records.map((r) => {
       const d = r.device || {}, n = r.net || {};
       return '<div class="tcard">' +
-        '<div class="nm">' + AW.esc(r.name || "—") + "</div>" +
+        '<div class="nm">' + AW.esc(r.name || ("مشارك " + String(r.sid || "").slice(0, 4))) + "</div>" +
         '<div class="muted">' + AW.esc(d.platform || "") + " · " + AW.esc(d.screen || "") + "</div>" +
         '<div class="muted">' + AW.esc(n.country || "") + (n.vpn ? " · " + AW.esc(n.vpn) : "") + "</div>" +
         '<div class="muted mono">' + AW.esc(n.ip || "") + "</div>" +
@@ -250,11 +264,11 @@
   };
 
   $("#btnRefresh").onclick = refresh;
-  $("#btnOut").onclick = () => { SS.del("pass"); pass = ""; clearInterval(timer); askLogin(); };
+  $("#btnOut").onclick = () => { SS.del("pass"); pass = ""; token = ""; clearInterval(timer); askLogin(); };
   $("#btnEnd").onclick = async () => {
     if (!confirm("سيُمسح كل ما جُمع في هذه الجلسة من الجدول ومن مجلد Drive، ولا يمكن التراجع. متابعة؟")) return;
     try {
-      const r = await AW.backend({ action: "wipe", pass: pass });
+      const r = await AW.backend({ action: "wipe", token: token });
       AW.toast("تم مسح " + (r.deleted || 0) + " سجلًا وإنهاء الجلسة.");
       refresh();
     } catch (e) { AW.toast("تعذّر المسح: " + e.message); }

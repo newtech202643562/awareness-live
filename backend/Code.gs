@@ -15,6 +15,9 @@
  *************************************************************/
 
 var SESSION_HOURS = 12;
+var TOKEN_TTL = 1800;      // صلاحية توكن المدرب: ٣٠ دقيقة
+var MAX_FAILS = 5;         // بعد ٥ محاولات غلط
+var LOCK_MINUTES = 15;     // حظر ١٥ دقيقة
 var SHEET_TAB = "participants";
 var HEADERS = ["sid", "token_hash", "name", "ts", "device", "net", "rtc",
                "score", "quiz", "pre", "post", "phish", "photo_file_id"];
@@ -96,8 +99,16 @@ function doPost(e) {
     }
 
     if (action === "auth") {
-      var okAuth = checkPass(body.pass);
-      return json({ ok: okAuth });
+      var r = checkPass(body.pass);
+      if (r.locked) {
+        return json({ ok: false, locked: true, error: "محاولات كثيرة. الحظر لمدة " + r.wait + " دقيقة." });
+      }
+      if (!r.ok) {
+        return json({ ok: false, error: "كلمة سر غير صحيحة. باقي " + r.left + " محاولة قبل الحظر ١٥ دقيقة." });
+      }
+      var tok = Utilities.getUuid() + "-" + Utilities.getUuid();
+      CacheService.getScriptCache().put("tok:" + tok, "1", TOKEN_TTL);
+      return json({ ok: true, token: tok, expiresIn: TOKEN_TTL });
     }
 
     if (action === "push") {
@@ -135,7 +146,7 @@ function doPost(e) {
     }
 
     if (action === "list") {
-      if (!checkPass(body.pass)) return json({ error: "كلمة سر غير صحيحة." });
+      if (!tokenOk(body.token)) return json({ error: "انتهت الجلسة. أعد تسجيل الدخول.", expired: true });
       var data = rows();
       var out = data.map(function (row) {
         var dev = {}, net = {};
@@ -161,7 +172,7 @@ function doPost(e) {
     }
 
     if (action === "photo") {
-      if (!checkPass(body.pass)) return json({ error: "كلمة سر غير صحيحة." });
+      if (!tokenOk(body.token)) return json({ error: "انتهت الجلسة. أعد تسجيل الدخول.", expired: true });
       var rr = findRow(body.sid);
       if (rr < 0) return json({ ok: false });
       var fid = sheet().getRange(rr, 13).getValue();
@@ -184,7 +195,7 @@ function doPost(e) {
     }
 
     if (action === "wipe") {
-      if (!checkPass(body.pass)) return json({ error: "كلمة سر غير صحيحة." });
+      if (!tokenOk(body.token)) return json({ error: "انتهت الجلسة. أعد تسجيل الدخول.", expired: true });
       return json({ ok: true, deleted: wipeAll() });
     }
 
@@ -201,9 +212,31 @@ function doGet() {
 /* ---------------- مساعدات ---------------- */
 function checkPass(pw) {
   var p = P();
+  var lock = Number(p.getProperty("LOCK_UNTIL") || 0);
+  if (lock && lock > Date.now()) {
+    return { ok: false, locked: true, wait: Math.ceil((lock - Date.now()) / 60000) };
+  }
   var hash = p.getProperty("PASS_HASH");
-  if (!hash) return false;
-  return sha(p.getProperty("PASS_SALT") + "|" + String(pw || "")) === hash;
+  if (!hash) return { ok: false, locked: false, left: 0 };
+  var good = sha(p.getProperty("PASS_SALT") + "|" + String(pw || "")) === hash;
+  if (good) {
+    p.deleteProperty("FAIL_COUNT");
+    p.deleteProperty("LOCK_UNTIL");
+    return { ok: true };
+  }
+  var n = Number(p.getProperty("FAIL_COUNT") || 0) + 1;
+  if (n >= MAX_FAILS) {
+    p.setProperty("LOCK_UNTIL", String(Date.now() + LOCK_MINUTES * 60000));
+    p.deleteProperty("FAIL_COUNT");
+    return { ok: false, locked: true, wait: LOCK_MINUTES };
+  }
+  p.setProperty("FAIL_COUNT", String(n));
+  return { ok: false, locked: false, left: MAX_FAILS - n };
+}
+
+function tokenOk(tok) {
+  if (!tok) return false;
+  return CacheService.getScriptCache().get("tok:" + tok) === "1";
 }
 
 function savePhoto(sid, dataUrl) {
