@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة المدرب — تدريب الوعي الأمني</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body{background:#070b16}
+  .wall-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  #modal{position:fixed;inset:0;background:rgba(3,6,14,.94);z-index:300;overflow:auto;padding:16px}
+  #modal .inner{max-width:1000px;margin:0 auto}
+  canvas#rc{max-width:100%;border-radius:12px;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .toolbar button.on{background:linear-gradient(135deg,var(--acc),#2f7fe0);border-color:transparent}
+</style>
+</head>
+<body dir="rtl">
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>لوحة المدرب — شاشة القاعة</h1>
+        <div class="muted">محمية بكلمة سر يضعها المدرب. لا تُعرض لأحد بدونها.</div>
+      </div>
+    </div>
+    <div class="row"><a class="btn ghost" href="index.html">صفحة المشاركين</a></div>
+  </header>
+
+  <!-- بوابة كلمة السر -->
+  <section class="card" id="gate">
+    <div id="gateBody"><p class="muted">جارٍ التحميل…</p></div>
+  </section>
+
+  <!-- الحائط -->
+  <div id="wall" class="hidden">
+
+    <div class="card">
+      <div class="spread">
+        <div>
+          <div class="muted">المشاركون</div>
+          <div class="big-num" id="numParticipants">0</div>
+        </div>
+        <div>
+          <div class="muted">وافقوا على الظهور</div>
+          <div class="big-num" id="numConsented">0</div>
+        </div>
+        <div>
+          <div class="muted">ضغطوا صفحة التصيّد</div>
+          <div class="big-num" id="numPhish">0</div>
+        </div>
+        <div class="row">
+          <span class="pill" id="livePill">—</span>
+          <button class="ghost" id="btnGuess">اعرض بطاقة مجهولة</button>
+          <button class="ghost" id="btnRefresh">تحديث</button>
+          <button class="bad" id="btnEnd">إنهاء الجلسة ومسح البيانات</button>
+          <button class="ghost" id="btnOut">خروج</button>
+        </div>
+      </div>
+      <div class="muted" id="phishLine" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>البطاقات (الموافقون فقط)</h2>
+      <div class="wall-grid" id="cards"></div>
+      <p class="muted" id="emptyNote">لا أحد بعد. اطلب من المشاركين فتح صفحة المشارك.</p>
+    </div>
+
+    <div class="card">
+      <h2>الترتيب اللحظي</h2>
+      <div id="ranking"></div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div>هذه الصفحة تقرأ من جدول المدرب فقط بعد التحقق من كلمة السر على السيرفر.</div>
+  </footer>
+</div>
+
+<div id="modal" class="hidden">
+  <div class="inner">
+    <div class="spread" style="margin-bottom:10px">
+      <h2 id="mTitle" style="margin:0">بطاقة</h2>
+      <button class="ghost" id="mClose">إغلاق</button>
+    </div>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/media.js"></script>
+<script src="assets/trainer.js"></script>
+</body>
+</html>
