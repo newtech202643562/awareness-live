@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>تدريب الوعي الأمني — ماذا يعرف عنك الموقع؟</title>
-<meta name="description" content="عرض تدريبي مباشر: ما يجمعه أي موقع عنك بدون إذن، وما يحدث عندما تضغط «سماح».">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wizard.css">
 </head>
 <body dir="rtl">
 
@@ -28,243 +28,32 @@
   </div>
 </div>
 
-<div class="wrap">
-
-  <header class="top">
-    <div class="brand">
-      <div class="dot"></div>
-      <div>
-        <h1>ماذا يعرف عنك الموقع قبل «سماح»؟</h1>
-        <div class="muted">عرض مباشر — كله داخل متصفحك</div>
-      </div>
+<div class="wiz">
+  <header class="wiz-top">
+    <div class="wiz-brand">
+      <span class="wiz-dot"></span>
+      <span class="wiz-name">تدريب الوعي الأمني</span>
     </div>
-    <div class="row">
-      <a class="btn ghost" href="trainer.html">لوحة المدرب</a>
+    <div class="wiz-progress">
+      <div class="wiz-bar"><i id="wizBar"></i></div>
+      <span class="wiz-count" id="wizCount">١ / ٩</span>
     </div>
   </header>
 
-  <!-- ============ 1) الدخول والموافقة ============ -->
-  <section class="card" id="gate">
-    <h2>الدخول إلى الجلسة</h2>
-    <p class="muted" style="margin:0 0 10px">الموافقة ثنائية: بياناتك كاملة، أو عدد مجهول فقط.</p>
+  <main id="stepHost" class="wiz-body"></main>
 
-    <div class="row" style="align-items:flex-end;gap:10px">
-      <div style="flex:1;min-width:200px">
-        <label for="tName" class="muted">الاسم المعروض</label>
-        <input id="tName" type="text" placeholder="مثال: أحمد م." autocomplete="off" maxlength="40">
-      </div>
-      <button class="primary" id="btnEnter">ابدأ الجلسة</button>
-    </div>
-
-    <div class="grid" style="margin-top:10px">
-      <label class="ck" for="ckYes">
-        <input type="checkbox" id="ckYes">
-        <span><strong>أوافق</strong> — تُعرض صورتي وبياناتي على شاشة المدرب.</span>
-      </label>
-      <label class="ck" for="ckNo">
-        <input type="checkbox" id="ckNo">
-        <span><strong>لا أوافق</strong> — <em>عدد</em> مجهول فقط، بلا اسم أو بيانات.</span>
-      </label>
-    </div>
-
-    <p class="muted" id="gateHint" style="margin-top:8px">لن يُرسل أي شيء قبل أن تختار.</p>
-  </section>
-
-  <!-- ============ محتوى الجلسة ============ -->
-  <div id="main" class="hidden">
-
-    <div class="card" id="sessionBar">
-      <div class="spread">
-        <div>
-          <div class="muted">المشارك</div>
-          <div style="font-weight:800;font-size:1.15rem" id="whoName">—</div>
-        </div>
-        <div class="row">
-          <span class="pill" id="consentPill">—</span>
-          <span class="pill" id="backendPill">—</span>
-          <button class="ghost" id="btnDelete" title="حذف كل ما يخصني من السيرفر ومن هذا الجهاز">حذف بياناتي</button>
-        </div>
-      </div>
-      <p class="muted" id="consentExplain" style="margin-top:8px"></p>
-    </div>
-
-    <!-- 2) البصمة -->
-    <section class="card" id="secFp">
-      <h2>2) ما يُعرف عنك قبل أي إذن</h2>
-      <p class="muted">هذا كله يُقرأ من متصفحك مباشرة. لا نافذة موافقة، ولا سؤال. اضغط الزر لعرضه.</p>
-      <div class="row"><button class="primary" id="btnFp">اقرأ ما يعرفه الموقع عني</button></div>
-      <div id="fpOut" class="hidden" style="margin-top:12px">
-        <div class="grid">
-          <div class="card" style="margin:0">
-            <h3>بصمة المتصفح</h3>
-            <div class="kv" id="fpKv"></div>
-            <p class="muted" style="margin-top:8px">البصمة تُشتق من تفاصيل الرسم والخطوط والشاشة. لا تحتاج ملفات تعريف ارتباط لتعريفك في الزيارة القادمة.</p>
-          </div>
-          <div class="card" style="margin:0">
-            <h3>الشبكة</h3>
-            <div class="kv" id="netKv"></div>
-            <p class="muted" style="margin-top:8px" id="netMeaning">—</p>
-          </div>
-          <div class="card" style="margin:0">
-            <h3>WebRTC: عنوانك المحلي</h3>
-            <div class="kv" id="rtcKv"></div>
-            <p class="muted" style="margin-top:8px" id="rtcMeaning">—</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3) خمس ثوانٍ -->
-    <section class="card" id="secVideo">
-      <h2>3) خمس ثوانٍ</h2>
-      <p class="muted">زر واحد: يسجّل ٥ ثوانٍ فيديو وصوت، ثم يعرضه لك فورًا. لا يُرسل الفيديو إلى أي مكان، ويبقى في ذاكرة هذه الصفحة حتى تُغلقها.</p>
-      <div class="row">
-        <button class="primary" id="btnRec">سجّل ٥ ثوانٍ</button>
-        <span class="pill" id="recState">جاهز</span>
-      </div>
-      <div id="recStatus" class="note hidden" style="margin-top:10px"></div>
-      <div class="row" style="margin-top:12px;align-items:flex-start;gap:14px">
-        <div class="media-shell" id="recShell" style="max-width:520px">
-          <video id="recVideo" playsinline muted controls></video>
-          <div class="wm">TRAINING</div>
-        </div>
-      </div>
-      <p id="recLesson" class="note danger hidden" style="margin-top:10px">
-        سجّلتك. الموقع الخبيث لا يعرض لك هذا أبدًا.
-      </p>
-    </section>
-
-    <!-- 4) الصورة و EXIF -->
-    <section class="card" id="secPhoto">
-      <h2>4) صورة واحدة تكفي</h2>
-      <p class="muted">اختر صورة من جهازك (الملف الذي تختاره فقط — لا نصل إلى المعرض). سنقرأ ما تحمله الصورة من بيانات مخفية.</p>
-      <div class="row">
-        <label class="btn" style="display:inline-block">
-          اختر صورة
-          <input id="photoInput" type="file" accept="image/*" style="display:none">
-        </label>
-        <button class="ghost" id="btnClean" disabled>نزّل نسخة منظّفة</button>
-      </div>
-      <div id="photoOut" class="hidden" style="margin-top:12px">
-        <div class="row" style="align-items:flex-start;gap:14px">
-          <div class="media-shell" style="max-width:320px">
-            <img id="photoPreview" alt="الصورة المختارة">
-            <div class="wm">TRAINING</div>
-          </div>
-          <div style="flex:1;min-width:240px">
-            <div class="kv" id="exifKv"></div>
-            <p class="muted" id="exifMeaning" style="margin-top:8px">—</p>
-          </div>
-        </div>
-      </div>
-      <p class="note" style="margin-top:10px">النسخة المنظّفة تُعاد رسمها داخل الصفحة (Canvas) فتفقد بيانات EXIF كلها: الموقع، والتاريخ، والجهاز.</p>
-    </section>
-
-    <!-- 5) كلمة المرور -->
-    <section class="card" id="secPass">
-      <h2>5) كلمة المرور</h2>
-      <p class="muted">الحساب يتم داخل الصفحة. لا تُرسل كلمة المرور نفسها إلى أي مكان. للتحقق من التسريبات نستخدم واجهة Pwned Passwords بنظام k-anonymity: يخرج من جهازك أول ٥ حروف من بصمة SHA-1 فقط.</p>
-      <input id="pwInput" type="password" placeholder="اكتب كلمة مرور للتجربة (لا تكتب كلمة مرورك الحقيقية)" autocomplete="off">
-      <div class="row" style="margin-top:8px">
-        <button class="ghost" id="btnPw">حلّل</button>
-        <span class="pill" id="pwPill">—</span>
-      </div>
-      <div class="bar" style="margin-top:10px"><i id="pwBar"></i></div>
-      <div class="kv" id="pwKv" style="margin-top:10px"></div>
-      <p class="note" id="pwNote" style="margin-top:8px">—</p>
-    </section>
-
-    <!-- 6) الروابط والبريد -->
-    <section class="card" id="secLinks">
-      <h2>6) افحص رابطًا أو رسالة</h2>
-      <div class="grid">
-        <div>
-          <label class="muted">رابط</label>
-          <input id="urlInput" type="text" placeholder="https://example.com/login" autocomplete="off" dir="ltr" style="text-align:left">
-          <div class="row" style="margin-top:8px"><button class="primary" id="btnUrl">افحص الرابط</button></div>
-          <div id="urlOut" style="margin-top:10px"></div>
-        </div>
-        <div>
-          <label class="muted">رسالة بريد (الصق النص)</label>
-          <textarea id="mailInput" placeholder="من: ...&#10;الموضوع: ...&#10;النص..."></textarea>
-          <div class="row" style="margin-top:8px"><button class="primary" id="btnMail">افحص الرسالة</button></div>
-          <div id="mailOut" style="margin-top:10px"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7) السيناريوهات -->
-    <section class="card" id="secQuiz">
-      <h2>7) حقيقي أم مزيّف؟</h2>
-      <p class="muted">١٠ حالات. اختر «حقيقي» أو «مزيّف» لكل واحدة، وفي النهاية نعرض النتيجة والسبب.</p>
-      <div id="quizBox"></div>
-      <div class="row"><button class="primary" id="btnQuiz">صحّح الإجابات</button></div>
-      <div id="quizOut" style="margin-top:10px"></div>
-    </section>
-
-    <section class="card" id="secPhish">
-      <h2>محاكاة تصيّد</h2>
-      <p class="muted">ستظهر لك صفحة دخول. جرّبها كما تفعل في الواقع. لا يُخزَّن ما تكتبه ولا يُرسل إلى أي مكان.</p>
-      <div class="row">
-        <button class="bad" id="btnPhish">افتح صفحة الدخول</button>
-        <span class="pill" id="phishState">لم تُفتح بعد</span>
-      </div>
-    </section>
-
-    <!-- 8) التقييم -->
-    <section class="card" id="secScore">
-      <h2>8) نتيجة التعرّض والتقييم</h2>
-      <div class="row" style="gap:18px;align-items:flex-start">
-        <div class="score-ring" id="ring" style="--v:0"><span id="ringNum">0</span></div>
-        <div style="flex:1;min-width:240px">
-          <div id="scoreText" class="muted">اضغط لحساب النتيجة من كل ما جُمع أعلاه.</div>
-          <div class="row" style="margin-top:8px"><button class="primary" id="btnScore">احسب نتيجة التعرّض</button></div>
-        </div>
-      </div>
-      <div id="recos" style="margin-top:12px"></div>
-    </section>
-
-    <section class="card" id="secTests">
-      <h2>الاختبار القبلي والبعدي</h2>
-      <div id="preBox"></div>
-      <div id="postBox" class="hidden"></div>
-      <div class="row"><button class="primary" id="btnTests">إرسال الاختبار</button></div>
-      <div id="testsOut" style="margin-top:10px"></div>
-    </section>
-
-    <section class="card" id="secCert">
-      <h2>الشهادة</h2>
-      <p class="muted">شهادة إتمام باسمك، تُنشأ داخل جهازك وتُنزَّل كملف PDF. لا تُرسل إلى أي سيرفر.</p>
-      <div class="row">
-        <button class="good" id="btnCert">أنشئ الشهادة (PDF)</button>
-      </div>
-      <div id="certOut" style="margin-top:12px"></div>
-    </section>
-
-    <!-- 10) البيانات -->
-    <section class="card" id="secData">
-      <h2>10) بياناتك</h2>
-      <div id="dataList" class="kv"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="bad" id="btnDelete2">حذف بياناتي الآن</button>
-        <button class="ghost" id="btnWipeLocal">امسح كل شيء من هذا الجهاز</button>
-      </div>
-      <p class="note" style="margin-top:10px">ما يُرسل إلى شاشة المدرب: الاسم والجهاز والموقع والنتائج، وفقط إذا وافقت. الفيديو لا يخرج من جهازك أبدًا. صورتك (نسخة مصغّرة عليها علامة TRAINING) تُرسل فقط إذا وافقت.</p>
-    </section>
-
-  </div>
-
-  <footer class="foot">
-    <div>محتوى تدريبي — لا يُستخدم لجمع بيانات حقيقية.</div>
-    <div id="footTrainer"></div>
+  <footer class="wiz-foot">
+    <button class="ghost small" id="wizBack">السابق</button>
+    <button class="primary" id="wizNext">التالي</button>
   </footer>
 </div>
+
+<div id="phishHost"></div>
 
 <script src="config.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/media.js"></script>
 <script src="assets/learn.js"></script>
-<script src="assets/cert.js"></script>
-<script src="assets/trainee.js"></script>
+<script src="assets/wizard.js"></script>
 </body>
 </html>

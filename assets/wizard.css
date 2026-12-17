@@ -1,0 +1,49 @@
+/* ===== محرّك الخطوات ===== */
+:root{ --wiz-max:760px; }
+body{overflow:hidden}
+.wiz{
+  min-height:100svh; max-width:var(--wiz-max); margin:0 auto;
+  padding:10px 14px 14px; display:flex; flex-direction:column; gap:10px;
+}
+.wiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+.wiz-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;color:var(--dim)}
+.wiz-dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:inline-block}
+.wiz-progress{display:flex;align-items:center;gap:8px;min-width:150px}
+.wiz-bar{flex:1;height:6px;border-radius:99px;background:#1b2545;overflow:hidden}
+.wiz-bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s}
+.wiz-count{font-size:.78rem;color:var(--dim);white-space:nowrap}
+
+.wiz-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}
+.step-h{font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:800;line-height:1.35;margin:0}
+.step-s{color:var(--dim);font-size:clamp(.88rem,1.5vw,.98rem);margin:0}
+.step-card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:14px}
+
+.wiz-foot{display:flex;gap:10px;justify-content:space-between;padding-bottom:env(safe-area-inset-bottom)}
+.wiz-foot button{min-width:120px}
+.wiz-foot .primary{flex:1}
+.wiz-foot button.small{padding:9px 14px;font-size:.9rem}
+.wiz-foot .hidden{display:none}
+
+.mini{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.88rem}
+.mini .k{color:var(--dim)}
+.mini .v{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;overflow-wrap:anywhere}
+
+.opt-row{display:flex;gap:10px;flex-wrap:wrap}
+.opt-row button{flex:1;min-width:120px}
+.qitem{border:1px solid var(--line);border-radius:12px;padding:10px;background:#0e1730;margin-bottom:8px}
+.qitem .qt{font-weight:700;margin-bottom:6px;font-size:.95rem}
+.qitem label{display:block;padding:5px 4px;border-radius:8px;cursor:pointer;font-size:.92rem}
+.qitem label:hover{background:#16203c}
+.qitem input{margin-inline-end:7px}
+
+.media-fit{display:flex;justify-content:center}
+.media-fit video,.media-fit img{max-height:38vh;width:auto;max-width:100%}
+.scroll-y{max-height:34vh;overflow:auto;padding-inline-end:4px}
+.ring-sm{width:84px;height:84px;font-size:1.15rem}
+.ring-sm span{width:64px;height:64px}
+
+@media (max-height:700px){
+  .step-card{padding:11px}
+  .media-fit video,.media-fit img{max-height:30vh}
+}
+@media (min-width:1200px){ :root{--wiz-max:900px} }
