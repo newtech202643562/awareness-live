@@ -147,7 +147,7 @@ function doPost(e) {
           sid: row[0], name: row[2], ts: row[3], device: dev, net: net, rtc: row[6],
           score: row[7] === "" ? null : row[7], quiz: row[8] === "" ? null : row[8],
           pre: row[9] === "" ? null : row[9], post: row[10] === "" ? null : row[10],
-          phish: row[11] === "1", hasPhoto: !!row[12], photo: ""
+          phish: String(row[11]) === "1", hasPhoto: !!row[12], photo: ""
         };
       });
       var phishConsented = out.filter(function (o) { return o.phish; }).length;
