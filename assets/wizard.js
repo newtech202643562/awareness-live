@@ -72,6 +72,7 @@
   /* 1) الدخول */
   FULL.push({
     title: "اسمك وموافقتك",
+    route: "start",
     sub: "الموافقة واحدة: بياناتك كاملة، أو عدد مجهول فقط.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -101,6 +102,7 @@
   /* 2) ما يعرفه الموقع بدون إذن */
   FULL.push({
     title: "قبل أي إذن… هذا ما يعرفه عنك",
+    route: "know",
     sub: "قرأته من متصفحك وشبكتك الآن، بدون أي موافقة.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) + '<div class="step-card"><div class="mini" id="knowMini">نقرأ…</div></div>';
@@ -121,6 +123,7 @@
   /* 4) الكاميرا */
   FULL.push({
     title: "خمس ثوانٍ من كاميرتك",
+    route: "camera",
     sub: "بموافقتك: نسجّل ٥ ثواني ونعرضها لك. الفيديو ما يخرجش من الجهاز.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -153,6 +156,7 @@
   /* 5) الموقع الجغرافي */
   FULL.push({
     title: "وموقعه الدقيق؟",
+    route: "location",
     sub: "اضغط الزر: المتصفح هيسألك، ولو وافقت هيظهر إحداثياتك.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -178,6 +182,7 @@
   /* 6) الصورة و EXIF */
   FULL.push({
     title: "صورة واحدة تكفي",
+    route: "photo",
     sub: "اختر صورة: هنقرأ اللي جوّاها من بيانات مخفية.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -218,6 +223,7 @@
   /* 7) كلمة المرور */
   FULL.push({
     title: "كلمة مرورك",
+    route: "password",
     sub: "تُحلَّل هنا فقط. للفحص يخرج أول ٥ حروف من بصمة SHA-1.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -244,6 +250,7 @@
   /* 8) رابط أو رسالة */
   FULL.push({
     title: "رابط أو رسالة مشكوك فيها",
+    route: "check",
     sub: "الصق واحدًا: نفكّك النطاق ونكشف العلامات.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -275,6 +282,7 @@
   /* 9) حقيقي أم مزيّف — تفاعلي بدون نتيجة */
   FULL.push({
     title: "حقيقي أم مزيّف؟",
+    route: "quiz",
     sub: "اضغط على أي حالة وشوف الجواب فورًا.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) + '<div class="step-card scroll-y">' +
@@ -300,6 +308,7 @@
   /* 10) محاكاة التصيّد — آخر خطوة */
   FULL.push({
     title: "لحظة تصيّد",
+    route: "phish",
     sub: "هتفتح صفحة دخول. جرّبها زي الواقع — مفيش حاجة بتتخزن.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -317,6 +326,7 @@
   /* مسار «منع»: خطوتان */
   SHORT.push({
     title: "من غير إذن… وده اللي عرفه",
+    route: "denied",
     sub: "رفضك يحمي الكاميرا والموقع فقط. الباقي كان معروفًا أصلًا.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) + '<div class="step-card"><div class="mini" id="knowMini">نقرأ…</div></div>';
@@ -331,6 +341,7 @@
   });
   SHORT.push({
     title: "هذا هو الدرس",
+    route: "lesson",
     sub: "الموافقة تتحكم في الكاميرا والموقع. أما البصمة والـIP فمعروفان قبل أي سؤال.",
     mount(host) {
       host.innerHTML = head(this.title, this.sub) +
@@ -381,11 +392,22 @@
   }
 
   /* ---------- المحرّك ---------- */
+  function routeOf() {
+    const h = (location.hash || "").replace(/^#\/?/, "");
+    return h || "";
+  }
+  function indexForRoute(list, r) {
+    for (let i = 0; i < list.length; i++) if (list[i].route === r) return i;
+    return -1;
+  }
   function steps() { return path === "short" ? SHORT : FULL; }
 
-  function render() {
+  function render(noHash) {
     const list = steps();
     const s = list[idx];
+    if (!noHash && s.route) {
+      try { history.replaceState(null, "", "#/" + s.route); } catch (e) {}
+    }
     const host = $("#stepHost");
     host.innerHTML = "";
     s.mount(host);
@@ -445,18 +467,34 @@
     }
   }
 
+  window.addEventListener("hashchange", () => {
+    if (permModal && !permModal.classList.contains("hidden")) return;
+    const r = routeOf();
+    const list = steps();
+    const i = indexForRoute(list, r);
+    if (i >= 0 && i !== idx) { idx = i; render(true); }
+  });
+
   if (permModal) {
     $("#permAllow").onclick = async () => {
       $("#permAllow").disabled = true; $("#permDeny").disabled = true;
       if (permNote) { permNote.textContent = "بانتظار رد المتصفح…"; permNote.style.color = "#6b7484"; }
       await requestRealPermissions();
       closePerm();
-      path = "full"; idx = 0; render();
+      path = "full";
+      const r = routeOf();
+      const found = indexForRoute(FULL, r);
+      idx = found >= 0 ? found : 0;
+      render();
       if (col.cameraPerm !== "granted") AW.toast("المتصفح لم يسمح — كمّل وشوف اللي عرفه الموقع برضه.");
     };
     $("#permDeny").onclick = () => {
       closePerm();
-      path = "short"; idx = 0; render();
+      path = "short";
+      const r = routeOf();
+      const found = indexForRoute(SHORT, r);
+      idx = found >= 0 ? found : 0;
+      render();
     };
   }
 })();
