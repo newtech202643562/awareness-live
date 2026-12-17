@@ -10,14 +10,32 @@
 </head>
 <body dir="rtl">
 
+<!-- نافذة إذن تحاكي تنبيه المتصفح: تظهر أول ما الصفحة تفتح -->
+<div id="permModal" class="perm-backdrop" role="dialog" aria-modal="true" aria-labelledby="permSite">
+  <div class="perm-card">
+    <div class="perm-head">
+      <div class="perm-lock" aria-hidden="true">🔒</div>
+      <div style="min-width:0">
+        <div class="perm-site" id="permSite">newtech202643562.github.io</div>
+        <div class="perm-ask">عايز يعرف: موقعك، كاميرتك</div>
+      </div>
+    </div>
+    <div class="perm-actions">
+      <button class="primary" id="permAllow">سماح</button>
+      <button class="ghost" id="permDeny">منع</button>
+    </div>
+    <div class="perm-note" id="permNote">لو ضغطت «سماح» هيظهر طلب المتصفح الحقيقي.</div>
+  </div>
+</div>
+
 <div class="wrap">
 
   <header class="top">
     <div class="brand">
       <div class="dot"></div>
       <div>
-        <h1>ماذا يعرف عنك الموقع قبل أن تضغط «سماح»؟</h1>
-        <div class="muted">عرض تدريبي مباشر · كل شيء يحدث داخل متصفحك</div>
+        <h1>ماذا يعرف عنك الموقع قبل «سماح»؟</h1>
+        <div class="muted">عرض مباشر — كله داخل متصفحك</div>
       </div>
     </div>
     <div class="row">
@@ -28,34 +46,28 @@
   <!-- ============ 1) الدخول والموافقة ============ -->
   <section class="card" id="gate">
     <h2>الدخول إلى الجلسة</h2>
-    <p class="muted">اكتب اسمك كما تحب أن يظهر في القاعة، ثم اختر واحدًا من الخيارين. الموافقة ثنائية: إما تُعرض بياناتك كاملة، أو لا يُعرض عنك شيء غير العدد.</p>
+    <p class="muted" style="margin:0 0 10px">الموافقة ثنائية: بياناتك كاملة، أو عدد مجهول فقط.</p>
 
-    <div style="max-width:520px">
-      <label for="tName" class="muted">الاسم المعروض</label>
-      <input id="tName" type="text" placeholder="مثال: أحمد م." autocomplete="off" maxlength="40">
+    <div class="row" style="align-items:flex-end;gap:10px">
+      <div style="flex:1;min-width:200px">
+        <label for="tName" class="muted">الاسم المعروض</label>
+        <input id="tName" type="text" placeholder="مثال: أحمد م." autocomplete="off" maxlength="40">
+      </div>
+      <button class="primary" id="btnEnter">ابدأ الجلسة</button>
     </div>
 
-    <div class="grid" style="margin-top:12px">
+    <div class="grid" style="margin-top:10px">
       <label class="ck" for="ckYes">
         <input type="checkbox" id="ckYes">
-        <span>
-          <strong>أوافق</strong> على أن تُعرض صورتي أو الفيديو الخاص بي في القاعة، وأن تظهر بياناتي (الاسم والجهاز والموقع والنتيجة) على شاشة المدرب.
-        </span>
+        <span><strong>أوافق</strong> — تُعرض صورتي وبياناتي على شاشة المدرب.</span>
       </label>
       <label class="ck" for="ckNo">
         <input type="checkbox" id="ckNo">
-        <span>
-          <strong>لا أوافق</strong> — لا يُعرض عني شيء على شاشة المدرب سوى <em>عدد</em> مجهول. لا اسم، ولا صورة، ولا جهاز، ولا موقع.
-        </span>
+        <span><strong>لا أوافق</strong> — <em>عدد</em> مجهول فقط، بلا اسم أو بيانات.</span>
       </label>
     </div>
 
-    <p class="note" style="margin-top:12px">الموافقة واحدة فقط: لا توجد درجة ثانية مثل «إخفاء الوجه فقط». إن لم توافق، تُحسب مشاركتك كرقم فقط.</p>
-
-    <div class="row" style="margin-top:12px">
-      <button class="primary" id="btnEnter">ابدأ الجلسة</button>
-      <span class="muted" id="gateHint">لن يُرسل أي شيء قبل أن تختار.</span>
-    </div>
+    <p class="muted" id="gateHint" style="margin-top:8px">لن يُرسل أي شيء قبل أن تختار.</p>
   </section>
 
   <!-- ============ محتوى الجلسة ============ -->

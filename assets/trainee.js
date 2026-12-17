@@ -101,12 +101,14 @@
   else $("#gateHint").textContent = "لن يُرسل أي شيء قبل أن تختار.";
 
   /* ---------- 2) البصمة ---------- */
-  $("#btnFp").addEventListener("click", async () => {
-    const b = $("#btnFp"); b.disabled = true; b.textContent = "نقرأ…";
+  const kvHtml = (rows) => rows.map((r) => '<div class="k">' + AW.esc(r[0]) + '</div><div class="mono">' + AW.esc(r[1]) + "</div>").join("");
+
+  async function collectAll() {
+    const b = $("#btnFp");
+    if (b) { b.disabled = true; b.textContent = "نقرأ…"; }
     const fp = AW.fp(); col.fp = fp;
     const bat = await AW.battery(); if (bat) col.battery = bat;
-    const kv = (rows) => rows.map((r) => '<div class="k">' + AW.esc(r[0]) + '</div><div class="mono">' + AW.esc(r[1]) + "</div>").join("");
-    $("#fpKv").innerHTML = kv([
+    $("#fpKv").innerHTML = kvHtml([
       ["بصمة الجهاز (ID)", fp.id],
       ["الرسم (Canvas)", fp.canvas],
       ["كرت الرسوم (WebGL)", fp.webglRenderer],
@@ -120,10 +122,10 @@
       ["البطارية", bat ? bat.level + "% " + (bat.charging ? "(تشحن)" : "") : "غير متاح"]
     ]);
     $("#fpOut").classList.remove("hidden");
-    b.disabled = false; b.textContent = "أعد القراءة";
+    if (b) { b.disabled = false; b.textContent = "أعد القراءة"; }
 
     const net = await AW.network(); col.net = net;
-    $("#netKv").innerHTML = kv([
+    $("#netKv").innerHTML = kvHtml([
       ["عنوان IP", net.ip || "—"],
       ["المزوّد (ISP)", net.isp || "—"],
       ["الموقع التقريبي", net.country || "—"],
@@ -135,14 +137,93 @@
       : "المزوّد والبلد معروفان قبل أي إذن. الـVPN يغيّر هذا السطر فقط، ولا يغيّر البصمة.";
 
     const ips = await AW.rtcIps(); col.rtc = ips;
-    $("#rtcKv").innerHTML = kv([["عناوين ظهرت", ips.length ? ips.join(" · ") : "لا شيء (محجوب أو مخفي)"]]) +
-      (ips.length ? "" : '<div class="muted">لم يظهر عنوان محلي.</div>');
+    $("#rtcKv").innerHTML = kvHtml([["عناوين ظهرت", ips.length ? ips.join(" · ") : "لا شيء (محجوب أو مخفي)"]]);
     const real = ips.filter((i) => /^\d{1,3}(\.\d{1,3}){3}$/.test(i) && !/^0\./.test(i));
     $("#rtcMeaning").textContent = real.length
       ? "ظهر عنوان شبكتك الداخلية (" + real.join(", ") + "). هذا يحدث أحيانًا حتى مع VPN، لأن WebRTC لا يمر به."
       : "المتصفح الحديث يخفي العنوان المحلي وراء اسم عشوائي (.local). هذه حماية جديدة نسبيًا — لا تعتمد عليها وحدها.";
     push();
-  });
+  }
+
+  $("#btnFp").addEventListener("click", collectAll);
+
+  /* ---------- نافذة الإذن التي تظهر أول ما الصفحة تفتح ---------- */
+  const permModal = $("#permModal");
+  const permNote = $("#permNote");
+  col.perm = "pending";
+
+  function closePerm() {
+    if (permModal) permModal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  async function requestRealPermissions() {
+    let cam = "denied";
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("unsupported");
+      const st = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      st.getTracks().forEach((t) => t.stop());
+      cam = "granted";
+    } catch (e) {
+      cam = (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) ? "blocked" : "unavailable";
+    }
+    col.cameraPerm = cam;
+
+    let geo = "denied";
+    if (navigator.geolocation) {
+      geo = await new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        setTimeout(() => finish("timeout"), 12000);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            col.geo = { lat: +pos.coords.latitude.toFixed(5), lon: +pos.coords.longitude.toFixed(5), acc: Math.round(pos.coords.accuracy || 0) };
+            finish("granted");
+          },
+          (err) => finish(err && err.code === 1 ? "blocked" : "unavailable"),
+          { enableHighAccuracy: false, timeout: 11000, maximumAge: 60000 }
+        );
+      });
+    } else { geo = "unavailable"; }
+    col.geoPerm = geo;
+
+    const say = {
+      granted: "المتصفح وافق",
+      blocked: "المتصفح رفض",
+      unavailable: "غير متاح على هذا الجهاز",
+      timeout: "لم يصل رد من المتصفح",
+      denied: "لم يُطلب"
+    };
+    if (permNote) {
+      permNote.textContent = "الكاميرا: " + say[cam] + " · الموقع: " + say[geo] + ". الصفحة تكمل عادي.";
+      permNote.style.color = "#b3261e";
+    }
+    if (geo === "granted" && col.geo) {
+      const meaning = $("#netMeaning");
+      if (meaning) meaning.textContent += " والموقع الدقيق الذي سمحت به: " + col.geo.lat + ", " + col.geo.lon + " (دقة " + col.geo.acc + " م).";
+    }
+    return { cam, geo };
+  }
+
+  if (permModal) {
+    document.body.style.overflow = "hidden";
+    $("#permAllow").addEventListener("click", async () => {
+      $("#permAllow").disabled = true;
+      $("#permDeny").disabled = true;
+      if (permNote) { permNote.textContent = "بانتظار رد المتصفح…"; permNote.style.color = "#6b7484"; }
+      await requestRealPermissions();
+      col.perm = "allowed";
+      closePerm();
+      AW.toast(col.cameraPerm === "granted" ? "المتصفح سمح بالكاميرا. لاحظ ما عرفه الموقع قبل ذلك." : "المتصفح لم يسمح — الصفحة تكمل، والدرس هو ما عرفه الموقع بدون إذن.");
+      await collectAll();
+    });
+    $("#permDeny").addEventListener("click", async () => {
+      col.perm = "denied";
+      closePerm();
+      AW.toast("من غير إذن. شوف تحت كل اللي الموقع عرفه عنك بدون ما تسمح بأي حاجة.");
+      await collectAll();
+    });
+  }
 
   /* ---------- 3) خمس ثوانٍ ---------- */
   $("#btnRec").addEventListener("click", async () => {
